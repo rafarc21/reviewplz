@@ -1,0 +1,101 @@
+{
+  "title": "Reviewplz Staging Verification — outside click closes comment box",
+  "release": "reviewplz--2026-12-21-outside-click",
+  "subtitle": "PR <a href=\"https://github.com/rafarc21/reviewplz/pull/8\">#8</a> merged to <code>main</code> <code>21997d5</code>. Staging serves that exact bundle: <a href=\"https://staging.reviewplz.pages.dev/version.json\">https://staging.reviewplz.pages.dev/version.json</a>. Production (<code>reviewplz.pages.dev</code>, loaded live by <code>arvios-com.pages.dev</code>) is untouched until you approve.",
+  "password": null,
+  "clientNote": "<b>No login.</b> First open asks your name — type anything. Board <code>test-424</code> is a throwaway; your test comments stay on that board only.",
+  "stats": [
+    { "k": "PRs in batch", "v": "1" },
+    { "k": "Served sha", "v": "21997d5", "ok": true },
+    { "k": "Unit tests", "v": "14/14", "ok": true },
+    { "k": "Agent walk on staging", "v": "5/5, console clean", "ok": true },
+    { "k": "Production", "v": "not deployed" }
+  ],
+  "banners": [
+    {
+      "kind": "info",
+      "icon": "&#9432;",
+      "html": "Use a <b>desktop browser</b>. Every item starts at <a href=\"https://staging.reviewplz.pages.dev/example/?review=test-424\">https://staging.reviewplz.pages.dev/example/?review=test-424</a>. The toolbar button must read <b>✏️ Commenting</b>."
+    }
+  ],
+  "roles": [
+    {
+      "email": "No login — any name",
+      "name": "Reviewer on the staging demo page",
+      "noAuth": true,
+      "items": [
+        {
+          "pr": 8,
+          "status": "ready",
+          "lab": "Clicking a new spot closes the first comment box; only the new one stays open",
+          "where": "https://staging.reviewplz.pages.dev/example/?review=test-424",
+          "routes": ["https://staging.reviewplz.pages.dev/example/?review=test-424"],
+          "verdict": { "k": "clean", "t": "Agent walked this on staging 21997d5: one box after the second click." },
+          "steps": [
+            "Open <a href=\"https://staging.reviewplz.pages.dev/example/?review=test-424\">https://staging.reviewplz.pages.dev/example/?review=test-424</a>.",
+            "Click the big title <b>A demo page to review</b>. A comment box opens.",
+            "Without typing, click the yellow note box lower down.",
+            "<span class='expect'>First box is gone. Exactly one box is open, at the second spot.</span>"
+          ]
+        },
+        {
+          "pr": 8,
+          "status": "ready",
+          "lab": "Escape closes an open comment box",
+          "where": "https://staging.reviewplz.pages.dev/example/?review=test-424",
+          "routes": ["https://staging.reviewplz.pages.dev/example/?review=test-424"],
+          "verdict": { "k": "clean", "t": "Agent walked this on staging 21997d5." },
+          "steps": [
+            "Click the big title. A comment box opens.",
+            "Press <b>Esc</b>.",
+            "<span class='expect'>Box closes. No box left on the page.</span>"
+          ]
+        },
+        {
+          "pr": 8,
+          "status": "ready",
+          "lab": "Typed text is never lost silently: clicking away asks first",
+          "where": "https://staging.reviewplz.pages.dev/example/?review=test-424",
+          "routes": ["https://staging.reviewplz.pages.dev/example/?review=test-424"],
+          "verdict": { "k": "clean", "t": "Agent walked this on staging 21997d5: prompt shown, Cancel kept the text, OK gave a fresh box." },
+          "steps": [
+            "Click the big title. Type <code>hello</code> in the box. Do not press Comment.",
+            "Click the yellow note box.",
+            "<span class='expect'>Browser asks: &ldquo;Discard your unsaved comment?&rdquo;</span>",
+            "Press <b>Cancel</b>. <span class='expect'>Box still open, still says hello.</span>",
+            "Click the yellow note box again. Press <b>OK</b>. <span class='expect'>Old box gone. One new empty box at the yellow note.</span>"
+          ]
+        },
+        {
+          "pr": 8,
+          "status": "ready",
+          "lab": "Opening a second pin closes the first pin's card",
+          "where": "https://staging.reviewplz.pages.dev/example/?review=test-424",
+          "routes": ["https://staging.reviewplz.pages.dev/example/?review=test-424"],
+          "verdict": { "k": "clean", "t": "Agent walked this on staging 21997d5: one card after switching pins." },
+          "steps": [
+            "Click the big title. Type <code>one</code>. Press <b>Comment</b>. Pin 1 appears.",
+            "Scroll down. Click the <b>Card three</b> box. Type <code>two</code>. Press <b>Comment</b>. Pin 2 appears.",
+            "Scroll up. Click pin 1. Its card opens.",
+            "Scroll down. Click pin 2.",
+            "<span class='expect'>Only pin 2's card is open. Pin 1's card closed by itself.</span>"
+          ]
+        },
+        {
+          "pr": 8,
+          "status": "ready",
+          "lab": "Clicking a spot that takes no comment closes the open box",
+          "where": "https://staging.reviewplz.pages.dev/example/?review=test-424",
+          "routes": ["https://staging.reviewplz.pages.dev/example/?review=test-424"],
+          "verdict": { "k": "clean", "t": "Agent walked this on staging 21997d5: header click left zero boxes." },
+          "steps": [
+            "Scroll to the top. Click the big title. A comment box opens.",
+            "Click the white header bar, in the blank middle (not the Home or About links).",
+            "<span class='expect'>Box closes. No new box opens. Before this fix the box stayed open here.</span>"
+          ]
+        }
+      ]
+    }
+  ],
+  "footer": "<b>Not in this pass.</b> npm <code>reviewplz@0.4.3</code> publish (later, from your terminal). Vendored copies on <code>thesummerhunter.com</code> and <code>hm3-site</code> / <code>hm3-final</code> (separate repos). Known limit, not a regression: device toggle and resolved filter in the toolbar still drop an open draft."
+}
