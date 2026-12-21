@@ -214,6 +214,17 @@
   var clearPins = function () { recs.forEach(function (r) { r.pin.remove(); if (r.card) r.card.remove(); }); recs = []; };
   var renumber = function () { recs.forEach(function (r, i) { r.pin.textContent = String(i + 1); }); };
   var closeCards = function () { recs.forEach(function (r) { if (r.card) { r.card.remove(); r.card = null; } }); };
+  // a composer/card textarea changed from its starting value holds unsent text
+  var draftIn = function (box) {
+    return box && [].filter.call(box.querySelectorAll('textarea'), function (t) { return t.value.trim() !== t.defaultValue.trim(); })[0];
+  };
+  // one box open at a time: close the composer + cards; typed text closes only once the reviewer agrees to discard it
+  var closeBoxes = function () {
+    var d = [composer].concat(recs.map(function (r) { return r.card; })).map(draftIn).filter(Boolean)[0];
+    if (d && !confirm('Discard your unsaved comment?')) { d.focus(); return false; }
+    closeComposer(); closeCards();
+    return true;
+  };
 
   var placeNode = function (node, pos, left, top, z) {
     left = Math.max(15, left); top = Math.max(30, top); // pin body extends 15 left / 30 up of its anchor — keep it on-canvas
@@ -361,7 +372,8 @@
     var rec = { c: c, pin: pin, card: null };
     pin.addEventListener('click', function (e) {
       e.stopPropagation();
-      if (rec.card) { rec.card.remove(); rec.card = null; return; }
+      var wasOpen = !!rec.card;
+      if (!closeBoxes() || wasOpen) return; // clicking an open pin just closes its card
       var card = document.createElement('div');
       card.className = 'rpz-card rpz';
       card.innerHTML =
@@ -422,7 +434,7 @@
       card.querySelector('.edit').addEventListener('click', function () {
         var ed = document.createElement('textarea');
         ed.className = 'rep etx';
-        ed.value = c.text;
+        ed.defaultValue = c.text; // starting value: an untouched edit box is not a draft
         var erow = document.createElement('div');
         erow.className = 'row';
         erow.innerHTML = '<button class="ecancel">Cancel</button><button class="esave">Save</button>';
@@ -628,13 +640,12 @@
   document.addEventListener('click', function (e) {
     var t = e.target;
     if (t.closest('.rpz')) { schedule(false); return; } // our own UI handles itself
-    closeCards(); // any click outside the widget closes an open comment card
     closePages();
+    if (!closeBoxes()) { e.preventDefault(); e.stopPropagation(); return; } // any click outside the widget closes the open box; kept a draft → swallow the click
     var ignore = 'a, button, input, textarea, select, summary, label, [data-close]' + (cfg.ignore ? ', ' + cfg.ignore : '');
     if (!adding || t.closest(ignore)) { schedule(false); return; }
     e.preventDefault();
     e.stopPropagation();
-    closeComposer();
 
     var target = t; // anchor to the clicked element (already filtered above)
     var tr = target.getBoundingClientRect();
@@ -670,6 +681,7 @@
       closeComposer();
     });
   }, true);
+  document.addEventListener('keydown', function (e) { if (e.key === 'Escape') closeBoxes(); });
 
   window.addEventListener('load', function () { schedule(false); });
   setTimeout(function () { schedule(false); }, 1500);

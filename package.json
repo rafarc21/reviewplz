@@ -29,5 +29,11 @@
     "url": "https://github.com/rafarc21/reviewplz/issues"
   },
   "author": "rafarc21",
-  "license": "MIT"
+  "license": "MIT",
+  "devDependencies": {
+    "jsdom": "^29.1.1"
+  },
+  "scripts": {
+    "test": "node --test"
+  }
 }
